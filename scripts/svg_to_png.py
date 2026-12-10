@@ -46,7 +46,8 @@ def main() -> int:
 
     total = len(list(args.src.glob("*.svg")))
     print(f"[done] svgs={total} converted={converted} skipped={skipped} failed={failed}")
-    return 1 if failed else 0
+    # Partial failures (e.g. malformed Illustrator namespaces) are logged, not fatal.
+    return 0 if (converted or skipped or total == 0) else 1
 
 
 if __name__ == "__main__":
