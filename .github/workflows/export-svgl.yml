@@ -17,6 +17,9 @@ jobs:
           python-version: "3.12"
       - run: pip install requests
       - name: Download SVGL catalog and assets
+        # The exporter exits 1 when any single asset fails (SVGL's API returns a few
+        # malformed wordmark URLs). Keep going so the PNG conversion still runs.
+        continue-on-error: true
         run: python scripts/export_svgl.py
       - name: Install SVG rasterizer
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
