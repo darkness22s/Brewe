@@ -1,0 +1,25 @@
+name: Export SVGL catalog
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Download SVGL catalog and assets
+        run: python scripts/export_svgl.py
+      - name: Commit refreshed research dataset
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Add latest SVGL logo research dataset"
+          file_pattern: data/svgl/**
