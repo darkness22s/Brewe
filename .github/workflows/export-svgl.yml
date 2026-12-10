@@ -9,7 +9,7 @@ permissions:
 jobs:
   export:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,8 +18,14 @@ jobs:
       - run: pip install requests
       - name: Download SVGL catalog and assets
         run: python scripts/export_svgl.py
+      - name: Install SVG rasterizer
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+      - name: Convert SVGs to PNGs
+        run: |
+          python scripts/svg_to_png.py --src data/svgl/logos --dst data/svgl/png --width 512
+          echo "PNG count: $(ls data/svgl/png | wc -l)"
       - name: Commit refreshed research dataset
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "Add latest SVGL logo research dataset"
+          commit_message: "Add latest SVGL logo research dataset (SVG + PNG)"
           file_pattern: data/svgl/**
